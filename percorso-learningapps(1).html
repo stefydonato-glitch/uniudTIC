@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Percorso di Italiano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: quaderno a schede — testata con i dati alunno, linguette per gli esercizi, pannello unico sotto */
+:root{
+  --paper:#F5F7F4; --card:#FFFFFF; --ink:#1D2B3A; --muted:#5B6878; --line:#D8DED8;
+  --accent:#2F6B4F; --accent-ink:#FFFFFF; --marker:#F2C14E;
+  --ok:#2E7D4F; --ok-bg:#E3F3E8; --bad:#B23A3A; --bad-bg:#FBE7E5; --warn-bg:#FFF5D6;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#141A17; --card:#1D2521; --ink:#E6ECE8; --muted:#9AA8A0; --line:#34403A;
+  --accent:#5FB38A; --accent-ink:#0E1712; --marker:#E0B045;
+  --ok:#6CCB94; --ok-bg:#1E3527; --bad:#F08A80; --bad-bg:#3A2220; --warn-bg:#3A321A; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --paper:#141A17; --card:#1D2521; --ink:#E6ECE8; --muted:#9AA8A0; --line:#34403A;
+  --accent:#5FB38A; --accent-ink:#0E1712; --marker:#E0B045;
+  --ok:#6CCB94; --ok-bg:#1E3527; --bad:#F08A80; --bad-bg:#3A2220; --warn-bg:#3A321A; color-scheme:dark; }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:800}
+h2{font-size:1.35rem;font-weight:600}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.85rem}
+
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line)}
+.tab{appearance:none;border:1px solid var(--line);border-bottom:none;background:transparent;color:var(--ink);
+  font:600 .95rem var(--body);padding:10px 14px;border-radius:10px 10px 0 0;cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:-2px}
+.tab[aria-selected="true"]{background:var(--card);border-color:var(--line);border-bottom:2px solid var(--card)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+.tab .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tab.running .dot{background:var(--marker)}
+.tab.passed .dot{background:var(--ok)}
+.tab.failed .dot{background:var(--bad)}
+.tab.teacher{margin-left:auto}
+
+.panel{background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.grid3{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.9rem}
+input[type=text],input[type=password],input[type=number]{font:16px var(--body);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);width:100%}
+input:disabled{opacity:.7}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:700 .95rem var(--body);padding:10px 16px;border-radius:8px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{padding:6px 10px;font-size:.85rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.msg{padding:10px 14px;border-radius:8px;font-weight:700}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg.warn{background:var(--warn-bg);color:var(--ink)}
+
+.exhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.timer{font:800 2rem var(--display);font-variant-numeric:tabular-nums;padding:4px 14px;border-radius:10px;border:2px solid var(--line);min-width:7ch;text-align:center}
+.timer.low{border-color:var(--bad);color:var(--bad)}
+.frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.frame iframe{display:block;border:0;width:100%;height:520px}
+.start{border:2px dashed var(--line);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.validate{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.validate input{max-width:220px}
+
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:.85rem;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.idle{background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+
+.obj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.obj{grid-template-columns:1fr}}
+.objcard{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--paper)}
+.objcard .mark{background:linear-gradient(transparent 55%, color-mix(in srgb,var(--marker) 55%, transparent) 55%)}
+hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+
+@media print{
+  nav.tabs,header.top .who,.noprint{display:none!important}
+  .panel{border:none}
+  body{background:#fff;color:#000}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label">Percorso di Italiano · 3 esercizi · 10 minuti ciascuno</div>
+      <h1>Lessico, analisi logica e verbi</h1>
+    </div>
+    <div class="who" id="who"></div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="panel" class="panel" role="tabpanel"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var PASSWORD = "learning3";
+var STORE = "percorso-la-v2";
+var DEFAULT_MIN = 10;
+
+var EXERCISES = [
+  {id:"cruciverba", title:"Cruciverba", url:"https://learningapps.org/watch?v=pkjxjy7gj26",
+   objective:"Incrementare il lessico e la capacità inferenziale"},
+  {id:"quiz", title:"Quiz con input", url:"https://learningapps.org/watch?v=pgvsxj3g526",
+   objective:"Fare pratica grammaticale con i tempi dei verbi"},
+  {id:"coppie", title:"Ordinare le coppie", url:"https://learningapps.org/watch?v=profj7zv526",
+   objective:"Esercitare l'analisi logica"}
+];
+
+function freshState(minutes){
+  return {
+    student:null, minutes:minutes||DEFAULT_MIN, tab:"alunno", teacherOpen:false,
+    ex:EXERCISES.map(function(e){return {id:e.id,status:"idle",start:null,end:null,method:""};}),
+    archive:[]
+  };
+}
+var S = load() || freshState();
+var flash = null; // {type,text}
+
+function load(){ try{ var r = localStorage.getItem(STORE); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
+
+function exDef(id){ return EXERCISES.filter(function(e){return e.id===id;})[0]; }
+function exState(id){ return S.ex.filter(function(e){return e.id===id;})[0]; }
+function running(){ return S.ex.filter(function(e){return e.status==="running";})[0] || null; }
+function allDone(){ return S.ex.every(function(e){return e.status==="passed"||e.status==="failed";}); }
+function limitMs(){ return S.minutes*60000; }
+
+function pad(n){ return (n<10?"0":"")+n; }
+function mmss(ms){ ms=Math.max(0,ms); var s=Math.round(ms/1000); return pad(Math.floor(s/60))+":"+pad(s%60); }
+function durTxt(ms){ var s=Math.round(Math.max(0,ms)/1000); var m=Math.floor(s/60); return m+" min "+pad(s%60)+" s"; }
+function dt(ts){ return ts ? new Date(ts).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "—"; }
+function dOnly(ts){ return ts ? new Date(ts).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"}) : "—"; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+/* ---------- conclusione esercizio ---------- */
+function finish(id, passed, method){
+  var st = exState(id);
+  if(!st || st.status!=="running") return;
+  st.status = passed ? "passed" : "failed";
+  st.end = Date.now();
+  if(st.end - st.start > limitMs()) st.end = st.start + limitMs();
+  st.method = method;
+  save();
+  var d = exDef(id);
+  flash = passed
+    ? {type:"ok", text:"“"+d.title+"” superato. Ora puoi passare a un altro esercizio."}
+    : {type:"bad", text:"Tempo scaduto per “"+d.title+"”. L'esercizio risulta non superato; puoi passare al successivo."};
+  if(allDone()) flash.text += " Hai concluso tutti gli esercizi: apri la scheda Report.";
+  render();
+}
+
+/* LearningApps invia un messaggio alla pagina quando un'app viene risolta */
+window.addEventListener("message", function(ev){
+  if(!/learningapps\.org$/i.test((ev.origin||"").replace(/^https?:\/\//,"").split(":")[0])) return;
+  var raw = ev.data;
+  var txt = typeof raw === "string" ? raw : (function(){ try{ return JSON.stringify(raw); }catch(e){ return ""; } })();
+  if(!/solved/i.test(txt)) return;
+  var r = running(); if(!r) return;
+  var fr = document.getElementById("frame-"+r.id);
+  if(fr && ev.source && fr.contentWindow !== ev.source) return;
+  finish(r.id, true, "Rilevato automaticamente da LearningApps");
+});
+
+/* timer */
+setInterval(function(){
+  var r = running(); if(!r) return;
+  var left = limitMs() - (Date.now()-r.start);
+  if(left <= 0){ finish(r.id, false, "Tempo scaduto"); return; }
+  var t = document.getElementById("timer");
+  if(t && S.tab===r.id){ t.textContent = mmss(left); t.classList.toggle("low", left<60000); }
+  var hdr = document.getElementById("hdr-timer");
+  if(hdr) hdr.textContent = mmss(left);
+}, 500);
+
+/* ---------- navigazione ---------- */
+function go(tab){
+  var r = running();
+  if(r && tab!==r.id && tab!=="docente"){
+    flash = {type:"warn", text:"Completa correttamente “"+exDef(r.id).title+"” prima di passare a un altro esercizio."};
+    S.tab = r.id; save(); render(); return;
+  }
+  if(!S.student && EXERCISES.some(function(e){return e.id===tab;})){
+    flash = {type:"warn", text:"Prima inserisci nome, cognome e classe nell'area alunno."};
+    S.tab = "alunno"; render(); return;
+  }
+  if(tab==="report" && !allDone()){
+    flash = {type:"warn", text:"Il report si apre quando hai concluso tutti e tre gli esercizi."};
+    render(); return;
+  }
+  S.tab = tab; flash = null; save(); render();
+}
+
+function renderTabs(){
+  var r = running();
+  var items = [{id:"alunno",t:"Area alunno"}].concat(EXERCISES.map(function(e){return {id:e.id,t:e.title,ex:true};}))
+    .concat([{id:"report",t:"Report"},{id:"docente",t:"Area docente",cls:"teacher"}]);
+  document.getElementById("tabs").innerHTML = items.map(function(it){
+    var cls = "tab "+(it.cls||"");
+    if(it.ex) cls += " "+exState(it.id).status;
+    var dot = it.ex ? '<span class="dot" aria-hidden="true"></span>' : "";
+    var lock = (it.ex && r && r.id!==it.id) || (it.id==="report" && !allDone()) ? ' 🔒' : "";
+    return '<button class="'+cls+'" role="tab" aria-selected="'+(S.tab===it.id)+'" data-tab="'+it.id+'">'+dot+esc(it.t)+lock+'</button>';
+  }).join("");
+  var who = document.getElementById("who");
+  if(S.student){
+    who.innerHTML = '<span class="chip">👤 '+esc(S.student.nome+" "+S.student.cognome)+'</span><span class="chip">Classe '+esc(S.student.classe)+'</span>'
+      + (r ? '<span class="chip">⏱ '+esc(exDef(r.id).title)+' · <b id="hdr-timer">'+mmss(limitMs()-(Date.now()-r.start))+'</b></span>' : "");
+  } else who.innerHTML = '<span class="chip">Nessun alunno registrato</span>';
+}
+
+function flashHtml(){ return flash ? '<div class="msg '+flash.type+'" role="status">'+esc(flash.text)+'</div>' : ""; }
+
+/* ---------- pannelli ---------- */
+function pAlunno(){
+  var s = S.student, locked = !!s;
+  return flashHtml()+
+  '<div><h2>Area alunno</h2><p class="muted">Inserisci i tuoi dati prima di iniziare. Gli esercizi si possono svolgere in qualsiasi ordine, ma si passa al successivo solo dopo aver completato correttamente quello iniziato (o allo scadere dei '+S.minutes+' minuti).</p></div>'+
+  '<form id="fStudent" class="grid3" autocomplete="off">'+
+    '<label class="f">Nome<input type="text" id="nome" required '+(locked?"disabled":"")+' value="'+esc(s?s.nome:"")+'"></label>'+
+    '<label class="f">Cognome<input type="text" id="cognome" required '+(locked?"disabled":"")+' value="'+esc(s?s.cognome:"")+'"></label>'+
+    '<label class="f">Classe<input type="text" id="classe" required placeholder="es. 2B" '+(locked?"disabled":"")+' value="'+esc(s?s.classe:"")+'"></label>'+
+    (locked ? '' : '<div><button class="btn" type="submit">Salva e inizia</button></div>')+
+  '</form>'+
+  (locked ? '<p class="muted">Dati registrati il '+dt(s.registered)+'. Per correggerli serve l\'area docente.</p>' : '')+
+  '<hr><h3>Stato degli esercizi</h3>'+statusTable(false);
+}
+
+function statusTable(withObj){
+  return '<div class="tablewrap"><table><thead><tr><th>Esercizio</th>'+(withObj?'<th>Obiettivo</th>':'')+'<th>Inizio</th><th>Durata</th><th>Esito</th></tr></thead><tbody>'+
+  S.ex.map(function(st){
+    var d = exDef(st.id);
+    var dur = st.start ? durTxt((st.end||Date.now())-st.start) : "—";
+    return '<tr><td><b>'+esc(d.title)+'</b></td>'+(withObj?'<td>'+esc(d.objective)+'</td>':'')+'<td class="num">'+dt(st.start)+'</td><td class="num">'+dur+'</td><td>'+pill(st)+'</td></tr>';
+  }).join("")+'</tbody></table></div>';
+}
+function pill(st){
+  if(st.status==="passed") return '<span class="pill ok">Superato</span>';
+  if(st.status==="failed") return '<span class="pill bad">Non superato</span>';
+  if(st.status==="running") return '<span class="pill idle">In corso</span>';
+  return '<span class="pill idle">Da svolgere</span>';
+}
+
+function pExercise(id){
+  var d = exDef(id), st = exState(id);
+  var head = '<div class="exhead"><div><div class="label">Esercizio</div><h2>'+esc(d.title)+'</h2></div>';
+  if(st.status==="idle"){
+    var other = running();
+    return flashHtml()+head+'</div>'+
+      '<div class="start"><h3>Pronto a iniziare?</h3><p>Hai <b>'+S.minutes+' minuti</b>. Il tempo parte quando premi il pulsante e non si ferma cambiando pagina.</p>'+
+      '<p class="muted">Finché l\'esercizio non è svolto correttamente non potrai aprirne un altro.</p>'+
+      '<button class="btn" id="startEx" '+(other?"disabled":"")+'>Inizia “'+esc(d.title)+'”</button></div>';
+  }
+  var frame = '<div class="frame"><iframe id="frame-'+id+'" src="'+esc(d.url)+'" title="'+esc(d.title)+'" allowfullscreen></iframe></div>';
+  if(st.status==="running"){
+    return flashHtml()+head+'<div class="timer" id="timer" aria-live="off">'+mmss(limitMs()-(Date.now()-st.start))+'</div></div>'+frame+
+      '<div class="validate noprint"><span class="muted">L\'esercizio viene riconosciuto in automatico quando è risolto. Se non succede, chiama l\'insegnante per la convalida:</span>'+
+      '<input type="password" id="valPwd" placeholder="Password docente" autocomplete="off"><button class="btn small ghost" id="valBtn">Convalida</button></div>';
+  }
+  var res = st.status==="passed"
+    ? '<div class="msg ok">Esercizio superato in '+durTxt(st.end-st.start)+' ('+esc(st.method.toLowerCase())+').</div>'
+    : '<div class="msg bad">Esercizio non superato: '+esc(st.method.toLowerCase())+'.</div>';
+  return flashHtml()+head+'</div>'+res+frame;
+}
+
+function reportData(){
+  var s = S.student || {nome:"—",cognome:"—",classe:"—"};
+  var first = S.ex.reduce(function(a,e){return e.start&&(!a||e.start<a)?e.start:a;},null);
+  var total = S.ex.reduce(function(a,e){return a+(e.start&&e.end?e.end-e.start:0);},0);
+  return {s:s, first:first, total:total, passed:S.ex.filter(function(e){return e.status==="passed";}).length};
+}
+
+function reportHtml(){
+  var R = reportData();
+  return '<div><div class="label">Report finale</div><h2>'+esc(R.s.nome+" "+R.s.cognome)+' · classe '+esc(R.s.classe)+'</h2>'+
+  '<p class="muted">Data: '+dOnly(R.first)+' · Tempo totale: '+durTxt(R.total)+' · Esercizi superati: '+R.passed+' su 3 · Tempo massimo per esercizio: '+S.minutes+' min</p></div>'+
+  '<div class="tablewrap"><table><thead><tr><th>Esercizio</th><th>Obiettivo</th><th>Inizio</th><th>Fine</th><th>Durata</th><th>Esito</th><th>Obiettivo raggiunto</th></tr></thead><tbody>'+
+  S.ex.map(function(st){
+    var d = exDef(st.id), ok = st.status==="passed";
+    return '<tr><td><b>'+esc(d.title)+'</b></td><td>'+esc(d.objective)+'</td><td class="num">'+dt(st.start)+'</td><td class="num">'+dt(st.end)+'</td>'+
+      '<td class="num">'+(st.start&&st.end?durTxt(st.end-st.start):"—")+'</td><td>'+pill(st)+'<br><span class="muted" style="font-size:.8rem">'+esc(st.method)+'</span></td>'+
+      '<td>'+(ok?'<b>Sì</b> — '+esc(d.objective.charAt(0).toLowerCase()+d.objective.slice(1)):'<b>No</b> — obiettivo da consolidare')+'</td></tr>';
+  }).join("")+'</tbody></table></div>';
+}
+
+function reportText(){
+  var R = reportData(), L = [];
+  L.push("REPORT — Percorso di Italiano");
+  L.push("Alunno: "+R.s.nome+" "+R.s.cognome+" — Classe "+R.s.classe);
+  L.push("Data: "+dOnly(R.first));
+  L.push("Tempo totale: "+durTxt(R.total)+" — Esercizi superati: "+R.passed+"/3");
+  L.push("");
+  S.ex.forEach(function(st){
+    var d = exDef(st.id);
+    L.push("• "+d.title);
+    L.push("  Obiettivo: "+d.objective);
+    L.push("  Inizio: "+dt(st.start)+"  Fine: "+dt(st.end)+"  Durata: "+(st.start&&st.end?durTxt(st.end-st.start):"—"));
+    L.push("  Esito: "+(st.status==="passed"?"SUPERATO":"NON SUPERATO")+" ("+st.method+")");
+    L.push("  Obiettivo raggiunto: "+(st.status==="passed"?"Sì":"No"));
+    L.push("");
+  });
+  return L.join("\n");
+}
+
+function pReport(){
+  return flashHtml()+reportHtml()+
+  '<div class="row noprint"><button class="btn" id="dlRep">Scarica report</button><button class="btn ghost" id="prRep">Stampa</button><button class="btn ghost" id="cpRep">Copia testo</button></div>'+
+  '<p class="muted noprint">Il report viene anche salvato nell\'archivio dell\'area docente su questo dispositivo.</p>';
+}
+
+function pDocente(){
+  if(!S.teacherOpen){
+    return flashHtml()+'<div><h2>Area docente</h2><p class="muted">Area riservata. Inserisci la password.</p></div>'+
+      '<form id="fTeacher" class="row" autocomplete="off"><input type="password" id="tPwd" placeholder="Password" style="max-width:260px"><button class="btn" type="submit">Entra</button></form>';
+  }
+  var r = running();
+  var arch = S.archive.slice().reverse();
+  return flashHtml()+
+  '<div class="exhead"><h2>Area docente</h2><button class="btn small ghost" id="tLogout">Esci dall\'area docente</button></div>'+
+  '<h3>Obiettivi degli esercizi</h3>'+
+  '<div class="obj">'+EXERCISES.map(function(d){
+    return '<div class="objcard"><div class="label">'+esc(d.title)+'</div><p><span class="mark">'+esc(d.objective)+'</span></p><p class="muted" style="font-size:.85rem">Tempo: '+S.minutes+' minuti</p></div>';
+  }).join("")+'</div>'+
+  '<hr><h3>Regole del percorso</h3>'+
+  '<ul style="margin:0;padding-left:1.2em"><li>Timer di '+S.minutes+' minuti per ciascun esercizio, avviato dall\'alunno.</li><li>Ordine libero; si passa a un altro esercizio solo dopo averlo svolto correttamente. Allo scadere del tempo l\'esercizio è registrato come non superato e si può proseguire.</li><li>Il completamento viene rilevato da LearningApps; in alternativa lo convalidate voi con la password.</li></ul>'+
+  '<div class="row"><label class="f" style="max-width:220px">Minuti per esercizio<input type="number" id="tMin" min="1" max="60" value="'+S.minutes+'" '+(S.ex.some(function(e){return e.start;})?"disabled":"")+'></label>'+
+  '<button class="btn small ghost" id="tMinSave" '+(S.ex.some(function(e){return e.start;})?"disabled":"")+'>Salva tempo</button></div>'+
+  '<hr><h3>Alunno in corso</h3>'+statusTable(true)+
+  '<div class="row">'+(r?'<button class="btn small" id="tPass">Convalida “'+esc(exDef(r.id).title)+'” come superato</button>':'')+
+  '<button class="btn small ghost" id="tEdit" '+(S.student?"":"disabled")+'>Correggi dati alunno</button>'+
+  '<button class="btn small ghost" id="tReset">Nuovo alunno (azzera percorso)</button></div>'+
+  '<div id="resetConfirm" hidden class="msg warn">Azzerare il percorso? I dati non salvati nel report andranno persi. <button class="btn small" id="tResetYes">Sì, azzera</button> <button class="btn small ghost" id="tResetNo">Annulla</button></div>'+
+  '<hr><h3>Archivio report su questo dispositivo ('+arch.length+')</h3>'+
+  (arch.length ? '<div class="tablewrap"><table><thead><tr><th>Data</th><th>Alunno</th><th>Classe</th><th>Superati</th><th>Dettaglio</th></tr></thead><tbody>'+
+    arch.map(function(a){ return '<tr><td class="num">'+dt(a.date)+'</td><td>'+esc(a.nome+" "+a.cognome)+'</td><td>'+esc(a.classe)+'</td><td class="num">'+a.passed+'/3</td><td style="font-size:.85rem">'+esc(a.summary)+'</td></tr>'; }).join("")+
+    '</tbody></table></div><div class="row"><button class="btn small ghost" id="tArchDl">Scarica archivio (CSV)</button></div>' : '<p class="muted">Nessun report ancora archiviato.</p>');
+}
+
+/* ---------- render + eventi ---------- */
+function render(){
+  renderTabs();
+  var p = document.getElementById("panel");
+  var html;
+  if(S.tab==="alunno") html = pAlunno();
+  else if(S.tab==="report") html = allDone() ? pReport() : pAlunno();
+  else if(S.tab==="docente") html = pDocente();
+  else html = pExercise(S.tab);
+  // non ricaricare l'iframe se l'esercizio in corso è già visualizzato
+  var fr = document.getElementById("frame-"+S.tab);
+  if(fr && exState(S.tab) && exState(S.tab).status==="running" && p.dataset.view===S.tab+":running"){
+    var msgEl = p.querySelector(".msg"); if(msgEl) msgEl.remove();
+    if(flash){ p.insertAdjacentHTML("afterbegin", flashHtml()); }
+    return;
+  }
+  p.innerHTML = html;
+  p.dataset.view = S.tab+":"+(exState(S.tab)?exState(S.tab).status:"");
+}
+
+function download(name, content, type){
+  try{
+    var b = new Blob([content],{type:type});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(b); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  }catch(e){ flash={type:"bad",text:"Download non riuscito: usa “Copia testo”."}; render(); }
+}
+
+function archiveReport(){
+  if(!S.student || !allDone() || S.archived) return;
+  var R = reportData();
+  S.archive.push({date:R.first||Date.now(), nome:R.s.nome, cognome:R.s.cognome, classe:R.s.classe, passed:R.passed,
+    summary:S.ex.map(function(st){ return exDef(st.id).title+": "+(st.status==="passed"?"superato":"non superato")+" ("+(st.start&&st.end?durTxt(st.end-st.start):"—")+")"; }).join(" · ")});
+  S.archived = true; save();
+}
+
+document.addEventListener("click", function(ev){
+  var t = ev.target.closest("[data-tab]");
+  if(t){ go(t.getAttribute("data-tab")); return; }
+  var id = ev.target.id;
+  if(id==="startEx"){
+    if(running()) return;
+    var st = exState(S.tab); st.status="running"; st.start=Date.now(); flash=null; save(); render(); return;
+  }
+  if(id==="valBtn"){
+    var v = document.getElementById("valPwd").value.trim();
+    if(v===PASSWORD) finish(S.tab, true, "Convalidato dal docente");
+    else { flash={type:"bad",text:"Password non corretta."}; render(); }
+    return;
+  }
+  if(id==="dlRep"){
+    var R = reportData();
+    var doc = '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Report '+esc(R.s.cognome)+'</title><style>body{font-family:system-ui,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1D2B3A}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}.pill{font-weight:bold}.muted{color:#5B6878}.label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:#5B6878}</style></head><body>'+reportHtml()+'</body></html>';
+    download("report_"+(R.s.cognome+"_"+R.s.nome).replace(/\s+/g,"_")+".html", doc, "text/html");
+    return;
+  }
+  if(id==="prRep"){ window.print(); return; }
+  if(id==="cpRep"){
+    var txt = reportText();
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){
+      flash={type:"ok",text:"Report copiato negli appunti."}; render();
+    }).catch(function(){ flash={type:"warn",text:"Copia non disponibile: usa “Scarica report”."}; render(); });
+    return;
+  }
+  if(id==="tLogout"){ S.teacherOpen=false; flash=null; save(); render(); return; }
+  if(id==="tPass"){ var r=running(); if(r){ finish(r.id,true,"Convalidato dal docente"); S.tab="docente"; render(); } return; }
+  if(id==="tMinSave"){
+    var m = parseInt(document.getElementById("tMin").value,10);
+    if(m>=1 && m<=60){ S.minutes=m; flash={type:"ok",text:"Tempo impostato a "+m+" minuti per esercizio."}; save(); render(); }
+    return;
+  }
+  if(id==="tEdit"){ S.student=null; S.tab="alunno"; flash={type:"warn",text:"Reinserisci i dati dell'alunno."}; save(); render(); return; }
+  if(id==="tReset"){ document.getElementById("resetConfirm").hidden=false; return; }
+  if(id==="tResetNo"){ document.getElementById("resetConfirm").hidden=true; return; }
+  if(id==="tResetYes"){
+    archiveReport();
+    var keep = {archive:S.archive, minutes:S.minutes};
+    S = freshState(keep.minutes); S.archive = keep.archive; S.teacherOpen=true; S.tab="docente";
+    flash={type:"ok",text:"Percorso azzerato: pronto per un nuovo alunno."}; save(); render(); return;
+  }
+  if(id==="tArchDl"){
+    var rows = [["Data","Nome","Cognome","Classe","Superati","Dettaglio"]].concat(S.archive.map(function(a){return [dt(a.date),a.nome,a.cognome,a.classe,a.passed+"/3",a.summary];}));
+    var csv = "﻿"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(";");}).join("\n");
+    download("archivio_report.csv", csv, "text/csv");
+    return;
+  }
+});
+
+document.addEventListener("submit", function(ev){
+  ev.preventDefault();
+  if(ev.target.id==="fStudent"){
+    var n=document.getElementById("nome").value.trim(), c=document.getElementById("cognome").value.trim(), k=document.getElementById("classe").value.trim();
+    if(!n||!c||!k){ flash={type:"bad",text:"Compila nome, cognome e classe."}; render(); return; }
+    S.student={nome:n,cognome:c,classe:k,registered:Date.now()};
+    flash={type:"ok",text:"Dati salvati. Scegli un esercizio dalle schede in alto."}; save(); render();
+  }
+  if(ev.target.id==="fTeacher"){
+    if(document.getElementById("tPwd").value.trim()===PASSWORD){ S.teacherOpen=true; flash=null; save(); render(); }
+    else { flash={type:"bad",text:"Password non corretta."}; render(); }
+  }
+});
+
+// archivia automaticamente quando il percorso è concluso
+var _render = render;
+render = function(){ if(allDone()) archiveReport(); _render(); };
+
+// all'apertura: se un esercizio era in corso, riportalo in primo piano
+var r0 = running(); if(r0) S.tab = r0.id;
+S.teacherOpen = false;
+render();
+})();
+</script>
+</body>
+</html>
