@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>La mia attività interattiva</title>
+  <style>
+    :root { color-scheme: light; --navy:#172554; --blue:#2563eb; --ink:#172033; --muted:#64748b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink); background: linear-gradient(145deg,#eff6ff 0%,#f8fafc 55%,#eef2ff 100%);
+      display: flex; flex-direction: column;
+    }
+    header { background: var(--navy); color: white; padding: 22px 18px; }
+    .top { max-width: 1100px; margin: auto; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; background:#ffffff1c; font-size:22px; }
+    h1 { font-size: clamp(1.15rem, 3vw, 1.65rem); margin:0; letter-spacing:-.02em; }
+    .subtitle { margin:4px 0 0; color:#c7d2fe; font-size:.9rem; }
+    main { width:min(1100px, calc(100% - 28px)); margin:32px auto; flex:1; }
+    .intro { margin-bottom:18px; }
+    .intro h2 { margin:0 0 6px; font-size:clamp(1.25rem,3vw,1.8rem); }
+    .intro p { margin:0; color:var(--muted); line-height:1.55; }
+    .panel { background:white; border:1px solid #dbeafe; border-radius:20px; overflow:hidden; box-shadow:0 18px 45px #1e3a8a12; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid #e2e8f0; }
+    .status { display:flex; align-items:center; gap:8px; color:#475569; font-size:.9rem; }
+    .dot { width:9px; height:9px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 4px #dcfce7; }
+    .actions { display:flex; gap:9px; flex-wrap:wrap; }
+    a.button { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; border-radius:10px; padding:9px 13px; font-weight:650; font-size:.9rem; }
+    .primary { color:white; background:var(--blue); }
+    .secondary { color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; }
+    .frame-wrap { padding:12px; background:#f8fafc; }
+    iframe { display:block; width:100%; height:min(72vh,720px); min-height:500px; border:0; border-radius:12px; background:white; }
+    .help { padding:13px 18px 17px; color:var(--muted); font-size:.88rem; line-height:1.5; }
+    footer { text-align:center; color:#64748b; font-size:.82rem; padding:18px; }
+    @media (max-width:600px) {
+      header { padding:17px 14px; }
+      main { width:calc(100% - 18px); margin:20px auto; }
+      .panel-head { align-items:flex-start; flex-direction:column; }
+      .actions { width:100%; }
+      a.button { flex:1; }
+      .frame-wrap { padding:6px; }
+      iframe { min-height:560px; height:72vh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">✦</div>
+        <div>
+          <h1>Attività interattiva</h1>
+          <p class="subtitle">Impara, esercitati e mettiti alla prova</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h2>Pronto per iniziare?</h2>
+      <p>Svolgi l'esercizio direttamente qui sotto. Segui le istruzioni visualizzate nell'attività e completa tutti i passaggi.</p>
+    </section>
+
+    <section class="panel" aria-label="Esercizio LearningApps">
+      <div class="panel-head">
+        <div class="status"><span class="dot"></span> Esercizio caricato da LearningApps</div>
+        <div class="actions">
+          <a class="button secondary" href="https://learningapps.org/watch?v=pf205emik26" target="_blank" rel="noopener noreferrer">Apri in una nuova scheda ↗</a>
+          <a class="button primary" href="https://learningapps.org/watch?v=pf205emik26" target="_blank" rel="noopener noreferrer">Schermo intero ↗</a>
+        </div>
+      </div>
+      <div class="frame-wrap">
+        <iframe
+          src="https://learningapps.org/watch?v=pf205emik26"
+          title="Attività interattiva LearningApps"
+          allowfullscreen
+          webkitallowfullscreen
+          mozallowfullscreen
+          loading="eager"
+          referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+      </div>
+      <div class="help">Se l'attività non viene visualizzata, usa il pulsante “Apri in una nuova scheda”. La verifica delle risposte e le eventuali funzioni di punteggio sono gestite da LearningApps.</div>
+    </section>
+  </main>
+
+  <footer>Attività didattica · Contenuto interattivo fornito da LearningApps</footer>
+</body>
+</html>
